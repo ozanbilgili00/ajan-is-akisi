@@ -84,7 +84,7 @@ Amaç Claude Code kotasını korumak ve paralel iş gücü eklemek. Gemini, Sonn
 
 - İş tarifi net bir kod paketi (çok modüllü olabilir), büyük bir okuma ve özet ya da ek göz incelemesi.
 - Dokunulacak dosyaların listesi açıkça verilebiliyor (kopyada `.git` yok; `git diff`, `git log` istenmez).
-- Uygulamayı çalıştırmak, ağa çıkmak ya da cihaz kullanmak gerekmiyor. Gemini kopyada derleme ve test koşturamaz; doğrulamayı yönetici yapar.
+- Uygulamayı çalıştırmak, ağa çıkmak ya da cihaz kullanmak gerekmiyor. Node ve TypeScript projelerinde `gemini_task` `verify: true` ile verilir: Gemini kopyada tip denetimi ve testleri kendisi koşturup düzeltir. Başka türde (Swift, Unity) komut çalıştıramaz. Her iki durumda da doğrulamayı yönetici yeniden koşturur.
 - Kimlik, yetki, şifreleme, ödeme kodu ya da güvenlik denetimi değil.
 - `gemini_kota` Gemini havuzunu uygun ya da kıt gösteriyor (aşağıda).
 
@@ -105,7 +105,7 @@ Akış: `gemini_kota` → `gemini_task` (kod) ya da `gemini_ask` (okuma, özet, 
 
 | İş | Çağrı | Neden |
 |---|---|---|
-| Kod paketi, çok modüllü dahil | `gemini_task`, `tier: derin` (Hidrojen `high`) | Zor görevde (2226 gizli vaka) tam doğru, en hızlı Gemini modeli |
+| Kod paketi, çok modüllü dahil | `gemini_task`, `tier: derin` (Hidrojen `high`); Node/TS projede `verify: true` | Zor görevde (2226 gizli vaka) tam doğru, en hızlı Gemini modeli; `verify` ile tip hatası kalmadı |
 | Depo okuma, özet, rapor taslağı | `gemini_ask`, `tier: dengeli` (`medium`); kısa, tek konulu okuma `tier: hizli` (`low`) | Doğrulanabilir sorularda hepsi doğru; Hidrojen en hızlı |
 | Genel kod incelemesi (ek göz) | `gemini_ask`, `role: inceleme`, `tier: derin` (Hidrojen `high`) | 6/6 hata, 5 tuzakta yanlış alarm yok, Neon'dan iki kat hızlı |
 | Zor tasarım ya da algoritma, tarifi net | `tier: uzman` (Neon `high`) | Aynı doğruluk, daha uzun ve kapsamlı test; 2 kat yavaş. Gerekçesi ara raporda yazılır |
@@ -234,5 +234,6 @@ Bu kurallar Ozan'ın talimatlarından ve ölçümlerden derlendi. Değiştirirke
   - Kod, zor (semver aralık eşleştirici, gerçek `semver` paketiyle üretilmiş 2226 gizli vaka): Hidrojen `high` 308 sn / 177 bin token, tam; Neon `high` 653 sn / 210 bin, tam; Carbon `high` 900 sn zaman aşımı, 2204/2226; Orkestratör (Neon planlar) 559 sn / 190 bin, tam; Orkestratör (Carbon) 573 sn / 184 bin, tam; Sonnet 5.5 (agy) 143 sn / 86 bin, tam.
   - İnceleme (6 tohumlanmış hata, 5 tuzak, anahtar kod çalıştırılarak doğrulandı): Hidrojen 67 sn, Neon 151 sn, Carbon 418 sn, Sonnet (agy) 33 sn, Opus (agy) 40 sn; hepsi 6/6, yanlış alarm yok.
   - Üç modüllü paket: Hidrojen 330 sn / 169 bin, Orkestratör (Neon) 636 sn / 203 bin; ikisi de gizli testlerin tamamını geçti, ikisinde de kendi test dosyalarında tip hatası kaldı (kopyada `tsc` koşamıyorlar). Orkestrasyon kazanç getirmedi.
+  - Doğrulama açık (`verify: true`, Ozan onayı "kur"): aynı üç modüllü paket Hidrojen `high` 295 sn / 158 bin token; tip denetimi 0 hata, gizli testlerin tamamı geçti, 5 saatlik kotanın yaklaşık %3'ü. İzin `agy --settings` ile yalnız o işe verilir; kum havuzunda `node` ev klasörünü okuyamadı, kopya dışına yazamadı, ağa çıkamadı.
   - Kota: testler Gemini havuzunda haftalığın yaklaşık %12'sini, 5 saatliğin %46'sını harcadı. Claude/GPT havuzu: 183 bin token 5 saatliğin %29'unu yedi (Gemini'de 900 bin token %30).
 - **Kampüs Karnesi deneyimi:** tariften test yazan ayrı ajan ve temiz bağlamlı denetçi, uygulayıcının kaçırdığı orta düzey bulguları yakaladı; limit yüzünden yarıda kalan ajan `SendMessage` ile aynı bağlamla sürdürüldü.
