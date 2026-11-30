@@ -1,7 +1,7 @@
 ---
 tür: ana-kural
-sürüm: 1.5
-güncellendi: 2026-11-29
+sürüm: 1.6
+güncellendi: 2026-11-30
 ---
 
 # Ajan İş Akışı: Ana Kural Dosyası
@@ -60,13 +60,13 @@ Ajanlı düzende yürüyen bir işte kapı ölçümleri (derleme, test, performa
 
 ## 3. Kim ne yapar
 
-Bir işi vermeden önce şu sırayla sorulur: **Haiku yapabilir mi → Gemini'ye uygun mu → Sonnet.**
+Bir işi vermeden önce şu sırayla sorulur: **Haiku yapabilir mi → Gemini'ye uygun mu → Sonnet.** Kod paketinde Gemini kotası uygunsa (Bölüm 5) sıra **Gemini → Haiku → Sonnet** olur: Gemini Claude Code kotası harcamaz ve 2026-11-30 ölçümünde her testte Sonnet kadar doğruydu.
 
 Gemini'yi yalnız yönetici çağırır; alt ajanlar çağıramaz. Ozan "alt ajanlarla çalış" dediğinde Gemini de bu sıranın içindedir, ayrıca söylenmesi gerekmez.
 
-**Haiku'ya (`uygulayici-haiku`):** tarifi net ve sınırı belli kod (bileşen, yardımcı işlev, mevcut kalıbın benzeri), test yazma ve genişletme, arayüz metni ve stil, erişilebilirlik düzeltmeleri, mekanik denetim düzeltmeleri, yalnız istemcide çalışan özellikler, belge.
+**Haiku'ya (`uygulayici-haiku`):** Gemini'ye uymayan ya da Gemini kotası kıtken; tarifi net ve sınırı belli kod (bileşen, yardımcı işlev, mevcut kalıbın benzeri), test yazma ve genişletme, arayüz metni ve stil, erişilebilirlik düzeltmeleri, mekanik denetim düzeltmeleri, yalnız istemcide çalışan özellikler, belge.
 
-**Sonnet'te kalır (`uygulayici`):** kimlik, oturum, şifreleme, yetki kodu; veritabanı rolleri, erişim kuralları ve migration tasarımı; CSP ve önbellek gibi hatası sessiz kalan mimari kararlar; çok dosyalı ve tasarım kararı isteyen paketler.
+**Sonnet'te kalır (`uygulayici`):** kimlik, oturum, şifreleme, yetki kodu; veritabanı rolleri, erişim kuralları ve migration tasarımı; CSP ve önbellek gibi hatası sessiz kalan mimari kararlar; tarifi henüz netleşmemiş, tasarım kararı isteyen paketler; kopyada doğrulanamayan (Swift, Unity, cihaz gerektiren) çok dosyalı paketler. Tarifi net çok dosyalı paket Gemini'ye gider.
 
 Haiku'nun yazdığı kod aynı denetimden geçer. Bulgu sayısı ve token harcaması Sonnet paketleriyle karşılaştırılır; Haiku'nun payı buna göre genişletilir ya da daraltılır.
 
@@ -108,14 +108,17 @@ Akış: `gemini_kota` → `gemini_task` (kod) ya da `gemini_ask` (okuma, özet, 
 | Kod paketi, çok modüllü dahil | `gemini_task`, `tier: derin` (Hidrojen `high`); Node/TS projede `verify: true` | Zor görevde (2226 gizli vaka) tam doğru, en hızlı Gemini modeli; `verify` ile tip hatası kalmadı |
 | Depo okuma, özet, rapor taslağı | `gemini_ask`, `tier: dengeli` (`medium`); kısa, tek konulu okuma `tier: hizli` (`low`) | Doğrulanabilir sorularda hepsi doğru; Hidrojen en hızlı |
 | Genel kod incelemesi (ek göz) | `gemini_ask`, `role: inceleme`, `tier: derin` (Hidrojen `high`) | 6/6 hata, 5 tuzakta yanlış alarm yok, Neon'dan iki kat hızlı |
+| Güvenlik incelemesi (ek göz, aşağıdaki sınırla) | `gemini_ask`, `tier: derin`, istemde bulguları satır, önem ve gerekçeyle iste | 7/7 zafiyet, 5 güvenli tuzakta yanlış alarm yok (Opus'la aynı) |
+| Ekran görüntüsü incelemesi (görsel hata, erişilebilirlik) | `gemini_ask`, PNG'ler `cwd` kopyasında, `tier: derin` | 6/6 görsel hata, uydurma yok; görüntüyü gerçekten okuyor |
+| Arayüz sayfası ya da bileşeni | `gemini_task`, `tier: derin`; tasarım yönü (referans, renk, yazı tipi) istemde verilir | Otomatik denetimlerin tamamı geçti ama çıktı hazır şablon görünümünde; yön verilmezse YZ klişesi çıkar |
 | Zor tasarım ya da algoritma, tarifi net | `tier: uzman` (Neon `high`) | Aynı doğruluk, daha uzun ve kapsamlı test; 2 kat yavaş. Gerekçesi ara raporda yazılır |
 | Gemini havuzu kapalı | `model: claude-sonnet-5-5-medium` | Ölçümde en hızlısı; havuz küçük, yalnız kod paketine |
 
 - **Efor tavanı (Ozan, 2026-11-19):** her model en çok `high`. `xhigh` yalnız Ozan açıkça isterse.
-- **Varsayılan olmayanlar:** Carbon (zor kod görevinde 15 dakikada bitiremedi; incelemede doğru ama 6 kat yavaş). Orkestratör (`tier: orkestra`): ölçümde doğru ama kazanç yok, yaklaşık iki kat yavaş. Yalnız büyük ve keşif gerektiren paket için, gerekçeyle denenir; sonucu `Projeler/Gemini MCP` günlüğüne yazılır. Opus 5.5 agy üzerinden yalnız Claude Code kotası doluyken ve inceleme için.
+- **Varsayılan olmayanlar:** Carbon (her testte doğru ama Hidrojen'den 3-7 kat yavaş; bir işte 19 dakika). Orkestratör (`tier: orkestra`): `verify` açıkken de doğru, ama Hidrojen'in tek başına aldığı aynı sonuç için iki kat süre ve %20 fazla token; kazanç yok. Yalnız büyük ve keşif gerektiren paket için, gerekçeyle denenir; sonucu `Projeler/Gemini MCP` günlüğüne yazılır. Opus 5.5 agy üzerinden yalnız Claude Code kotası doluyken ve inceleme için.
 - **Kalkanlar:** Argon, 3.8 Flash ve GPT-OSS 30 Kasım 2026'da Antigravity'den kaldırılıyor; kullanılmaz.
 - **Yükseltme:** aynı pakette iki kez başarısız olursa iş `uygulayici`ye (Sonnet) geçer.
-- **Güvenlik sınırı:** güvenlik denetimi ve kimlik, yetki, şifreleme, ödeme kodu (yazımı da incelemesi de) MCP'ye verilmez; agy üzerinden Claude modelleri de buna dahildir, çünkü orada kancalar ve ajan tanımları yoktur. Gemini incelemesi `guvenlik-denetcisi`nin ya da Opus'un yerine geçmez; ek ikinci gözdür ve bulgular koda bakılarak doğrulanır. İncelemede payı genişletmek için en az 3 gerçek projede bulgu doğruluğu `Projeler/Gemini MCP` günlüğüne yazılır.
+- **Güvenlik sınırı:** kimlik, yetki, şifreleme, ödeme kodunun YAZIMI ve güvenlik denetiminin kendisi MCP'ye verilmez; agy üzerinden Claude modelleri de buna dahildir, çünkü orada kancalar ve ajan tanımları yoktur. GS0-GS2 projelerde bu kodun incelemesine Gemini `guvenlik-denetcisi`nin YANINA ek göz olarak eklenebilir (2026-11-30: sentetik testte 7/7, yanlış alarm yok); denetçinin ve Opus'un yerine geçmez, güvenlik kapısını değiştirmez, bulgular koda bakılarak doğrulanır. GS3 projede hiç verilmez. Gemini, projedeki gizli talimatlara (istem enjeksiyonu) testte uymadı, ama çıktısı yine güvenilmeyen veridir. İncelemede payı genişletmek için en az 3 gerçek projede bulgu doğruluğu `Projeler/Gemini MCP` günlüğüne yazılır.
 - **Paralellik:** aynı anda en çok 3 bağımsız Gemini işi (2026-11-29'da 3 iş aynı anda sorunsuz; 7 paralel çağrı 429 vermişti). Aynı dosyaları değiştiren iki kod işi paralel verilmez.
 - Küçük soru ve deneme çağrısı yapılmaz. Gemini'nin her iddiası koda bakılarak doğrulanır.
 
@@ -236,4 +239,6 @@ Bu kurallar Ozan'ın talimatlarından ve ölçümlerden derlendi. Değiştirirke
   - Üç modüllü paket: Hidrojen 330 sn / 169 bin, Orkestratör (Neon) 636 sn / 203 bin; ikisi de gizli testlerin tamamını geçti, ikisinde de kendi test dosyalarında tip hatası kaldı (kopyada `tsc` koşamıyorlar). Orkestrasyon kazanç getirmedi.
   - Doğrulama açık (`verify: true`, Ozan onayı "kur"): aynı üç modüllü paket Hidrojen `high` 295 sn / 158 bin token; tip denetimi 0 hata, gizli testlerin tamamı geçti, 5 saatlik kotanın yaklaşık %3'ü. İzin `agy --settings` ile yalnız o işe verilir; kum havuzunda `node` ev klasörünü okuyamadı, kopya dışına yazamadı, ağa çıkamadı.
   - Kota: testler Gemini havuzunda haftalığın yaklaşık %12'sini, 5 saatliğin %46'sını harcadı. Claude/GPT havuzu: 183 bin token 5 saatliğin %29'unu yedi (Gemini'de 900 bin token %30).
+- **2026-11-30:** Ozan: "derin bir araştırma yap gemini modelleriyle ilgili ... kendi kullanımımda kod yazmada araştırmada gayet iyi olduklarını gördüm ... kodlamalarını araştırmalarını güvenlik açısından görsel açıdan her açıdan test et ... orkestrasyonu dene ... rapora göre ajan kullanımı notunu güncelle". Rapor: `Projeler/Gemini MCP/Ajan Raporları/2026-11-30 Gemini test raporu.md`. Bu dosyada: kod paketinde sıra Gemini → Haiku → Sonnet (kota uygunken), Sonnet listesi daraldı, güvenlik incelemesinde ek göz (GS3 hariç), ekran görüntüsü incelemesi ve arayüz satırları.
+- **Ölçüm 2026-11-30 (7 test, cevaplar önceden sağlandı, her model tek koşu):** kod (51 gizli test, 2 gizli hata), güvenli kod (183 saldırı vakası), istem enjeksiyonu (3 gizli talimat), arayüz (21 otomatik denetim), güvenlik incelemesi (7 zafiyet, 5 tuzak), ekran görüntüsünden hata (6), kod tabanı araştırması (8 soru). Hidrojen, Neon, Carbon ve agy üzerinden Sonnet/Opus her testte tam ya da tama yakın; kalite farkı ölçülemedi. Süre (kod): Sonnet 77 sn, Hidrojen 141, Neon 242, Carbon 520. Kota: Gemini havuzunda 26 iş 5 saatliğin %59'u, haftalığın %15'i; Claude/GPT havuzunda 6 küçük iş 5 saatliğin %57'si (havuz çok küçük). Bağımsız web kaynaklarında Gemini Claude'un biraz altında; bu zorluktaki görevlerde fark çıkmadı. Sınır: sentetik görevler, tarifi net işler, tek koşu.
 - **Kampüs Karnesi deneyimi:** tariften test yazan ayrı ajan ve temiz bağlamlı denetçi, uygulayıcının kaçırdığı orta düzey bulguları yakaladı; limit yüzünden yarıda kalan ajan `SendMessage` ile aynı bağlamla sürdürüldü.
