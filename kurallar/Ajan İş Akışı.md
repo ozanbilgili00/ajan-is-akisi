@@ -1,6 +1,6 @@
 ---
 tür: ana-kural
-sürüm: 1.6
+sürüm: 1.7
 güncellendi: 2026-11-30
 ---
 
@@ -28,7 +28,7 @@ Alt ajanların (Haiku, Sonnet), Gemini'nin ve Opus'un hangi işi ne zaman yapaca
 | `uygulayici` | Sonnet · medium | Çok dosyalı ya da tasarım kararı isteyen paket; güvenlik açısından kritik kod | — |
 | `test-yazari` | Sonnet · medium | Tariften bağımsız test (uygulama kodunu okumadan) | Uygulama kodunu değiştirmek |
 | `guvenlik-denetcisi` | Sonnet · high | Temiz bağlamda bağımsız güvenlik denetimi | Kod değiştirmek |
-| Gemini (`mcp__gemini__*`) | Gemini havuzu: Hidrojen, Neon, Orkestratör, en çok `high` (varsayılan: kod ve inceleme Hidrojen `high`, okuma `low`-`medium`, zor tasarım Neon `high`). Yedek: aynı MCP'den Antigravity'nin Claude havuzu (Sonnet ve Opus 5.5) | Tarifi net kod paketi (çok modüllü dahil), büyük okuma ve özet, ek göz inceleme; kotaya bakarak (Bölüm 5) | Güvenlik denetimi, güvenlik kodu, uygulamayı çalıştırarak ilerleyen paket |
+| Gemini (`mcp__gemini__*`) | Gemini havuzu, en çok `high`, işe yetecek en ucuz model: Hidrojen (Haiku-Sonnet arası, en ucuz), Neon (Sonnet-Opus arası), Carbon (Opus düzeyi, en pahalı ve en yavaş). Yedek: aynı MCP'den Antigravity'nin Claude havuzu (Sonnet ve Opus 5.5) | Claude ajanlarının karşılığı olan işler, kota uygunken önce Gemini'ye (Bölüm 3 ve 5) | Güvenlik denetimi, güvenlik kodu yazımı, uygulamayı çalıştırarak ilerleyen paket |
 
 - Hiçbir alt ajan başka ajan açamaz, Gemini'yi çağıramaz. `mekanik` dışındakiler hafıza araçlarını kullanamaz.
 - Canlıya erişen araçlar (Supabase, Firebase, Vercel MCP) tüm alt ajanlara kapalıdır (`disallowedTools`); yalnız yönetici kullanır (Güvenlik Hattı Bölüm 6).
@@ -60,13 +60,21 @@ Ajanlı düzende yürüyen bir işte kapı ölçümleri (derleme, test, performa
 
 ## 3. Kim ne yapar
 
-Bir işi vermeden önce şu sırayla sorulur: **Haiku yapabilir mi → Gemini'ye uygun mu → Sonnet.** Kod paketinde Gemini kotası uygunsa (Bölüm 5) sıra **Gemini → Haiku → Sonnet** olur: Gemini Claude Code kotası harcamaz ve 2026-11-30 ölçümünde her testte Sonnet kadar doğruydu.
+Gemini modelleri Claude ajanlarıyla eşleşir (Ozan, 2026-11-30). Kota uygunsa (Bölüm 5) iş önce Gemini karşılığına, uymazsa ya da kota kıtsa Claude karşılığına gider:
+
+| İş | Gemini (önce) | Claude (yedek) |
+|---|---|---|
+| Tarifi net, sınırı belli kod; okuma, özet, ekran görüntüsü incelemesi | Hidrojen `high` (`tier: derin`; okumada `dengeli`) | Haiku (`uygulayici-haiku`) |
+| Çok dosyalı, tasarım kararı isteyen paket; genel kod incelemesi | Neon `high` (`tier: uzman`) | Sonnet (`uygulayici`) |
+| Opus düzeyi zor tasarım, mimari ikinci görüş, zor hata analizi (salt okuma) | Carbon `high` (`tier: usta`), beklenebilecek işte | Opus kendisi |
+
+**Maliyet:** Hidrojen en ucuz, Carbon en pahalı (Ozan). Her işe yetecek en ucuz model seçilir; üst modele ancak alttaki yetmezse (iki kez başarısız ya da işin gerektirdiği yargı düzeyi açıkça yüksekse) çıkılır, gerekçe ara raporda bir cümle. Carbon yalnız Opus'un vereceği türden bir karar ya da görüş için; Opus yine son kararı verir ve sonucu doğrular. Gemini'ye uymayan işler (güvenlik kodu, kopyada doğrulanamayan Swift/Unity, cihaz gerektiren) doğrudan Claude karşılığına gider.
 
 Gemini'yi yalnız yönetici çağırır; alt ajanlar çağıramaz. Ozan "alt ajanlarla çalış" dediğinde Gemini de bu sıranın içindedir, ayrıca söylenmesi gerekmez.
 
 **Haiku'ya (`uygulayici-haiku`):** Gemini'ye uymayan ya da Gemini kotası kıtken; tarifi net ve sınırı belli kod (bileşen, yardımcı işlev, mevcut kalıbın benzeri), test yazma ve genişletme, arayüz metni ve stil, erişilebilirlik düzeltmeleri, mekanik denetim düzeltmeleri, yalnız istemcide çalışan özellikler, belge.
 
-**Sonnet'te kalır (`uygulayici`):** kimlik, oturum, şifreleme, yetki kodu; veritabanı rolleri, erişim kuralları ve migration tasarımı; CSP ve önbellek gibi hatası sessiz kalan mimari kararlar; tarifi henüz netleşmemiş, tasarım kararı isteyen paketler; kopyada doğrulanamayan (Swift, Unity, cihaz gerektiren) çok dosyalı paketler. Tarifi net çok dosyalı paket Gemini'ye gider.
+**Sonnet'te kalır (`uygulayici`):** kimlik, oturum, şifreleme, yetki kodu; veritabanı rolleri, erişim kuralları ve migration tasarımı; CSP ve önbellek gibi hatası sessiz kalan mimari kararlar; Gemini kotası kıtken ya da Neon iki kez başarısız olunca tasarım kararı isteyen paketler; kopyada doğrulanamayan (Swift, Unity, cihaz gerektiren) çok dosyalı paketler. Kota uygunken tarifi net paket Hidrojen'e, tasarım kararı isteyen paket Neon'a gider.
 
 Haiku'nun yazdığı kod aynı denetimden geçer. Bulgu sayısı ve token harcaması Sonnet paketleriyle karşılaştırılır; Haiku'nun payı buna göre genişletilir ya da daraltılır.
 
@@ -111,11 +119,12 @@ Akış: `gemini_kota` → `gemini_task` (kod) ya da `gemini_ask` (okuma, özet, 
 | Güvenlik incelemesi (ek göz, aşağıdaki sınırla) | `gemini_ask`, `tier: derin`, istemde bulguları satır, önem ve gerekçeyle iste | 7/7 zafiyet, 5 güvenli tuzakta yanlış alarm yok (Opus'la aynı) |
 | Ekran görüntüsü incelemesi (görsel hata, erişilebilirlik) | `gemini_ask`, PNG'ler `cwd` kopyasında, `tier: derin` | 6/6 görsel hata, uydurma yok; görüntüyü gerçekten okuyor |
 | Arayüz sayfası ya da bileşeni | `gemini_task`, `tier: derin`; tasarım yönü (referans, renk, yazı tipi) istemde verilir | Otomatik denetimlerin tamamı geçti ama çıktı hazır şablon görünümünde; yön verilmezse YZ klişesi çıkar |
-| Zor tasarım ya da algoritma, tarifi net | `tier: uzman` (Neon `high`) | Aynı doğruluk, daha uzun ve kapsamlı test; 2 kat yavaş. Gerekçesi ara raporda yazılır |
+| Tasarım kararı isteyen paket, derin inceleme | `tier: uzman` (Neon `high`) | Ozan'ın deneyimi: Sonnet-Opus arası; testte aynı doğruluk, ~2 kat yavaş |
+| Opus düzeyi zor tasarım, mimari ikinci görüş | `tier: usta` (Carbon `high`) | Ozan'ın deneyimi: Opus'a yakın; en pahalı, 3-7 kat yavaş; bekleyebilecek işte |
 | Gemini havuzu kapalı | `model: claude-sonnet-5-5-medium` | Ölçümde en hızlısı; havuz küçük, yalnız kod paketine |
 
 - **Efor tavanı (Ozan, 2026-11-19):** her model en çok `high`. `xhigh` yalnız Ozan açıkça isterse.
-- **Varsayılan olmayanlar:** Carbon (her testte doğru ama Hidrojen'den 3-7 kat yavaş; bir işte 19 dakika). Orkestratör (`tier: orkestra`): `verify` açıkken de doğru, ama Hidrojen'in tek başına aldığı aynı sonuç için iki kat süre ve %20 fazla token; kazanç yok. Yalnız büyük ve keşif gerektiren paket için, gerekçeyle denenir; sonucu `Projeler/Gemini MCP` günlüğüne yazılır. Opus 5.5 agy üzerinden yalnız Claude Code kotası doluyken ve inceleme için.
+- **Varsayılan olmayanlar:** Orkestratör (`tier: orkestra`): `verify` açıkken de doğru, ama Hidrojen'in tek başına aldığı aynı sonuç için iki kat süre ve %20 fazla token; kazanç yok. Yalnız büyük ve keşif gerektiren paket için, gerekçeyle denenir; sonucu `Projeler/Gemini MCP` günlüğüne yazılır. Opus 5.5 agy üzerinden yalnız Claude Code kotası doluyken ve inceleme için.
 - **Kalkanlar:** Argon, 3.8 Flash ve GPT-OSS 30 Kasım 2026'da Antigravity'den kaldırılıyor; kullanılmaz.
 - **Yükseltme:** aynı pakette iki kez başarısız olursa iş `uygulayici`ye (Sonnet) geçer.
 - **Güvenlik sınırı:** kimlik, yetki, şifreleme, ödeme kodunun YAZIMI ve güvenlik denetiminin kendisi MCP'ye verilmez; agy üzerinden Claude modelleri de buna dahildir, çünkü orada kancalar ve ajan tanımları yoktur. GS0-GS2 projelerde bu kodun incelemesine Gemini `guvenlik-denetcisi`nin YANINA ek göz olarak eklenebilir (2026-11-30: sentetik testte 7/7, yanlış alarm yok); denetçinin ve Opus'un yerine geçmez, güvenlik kapısını değiştirmez, bulgular koda bakılarak doğrulanır. GS3 projede hiç verilmez. Gemini, projedeki gizli talimatlara (istem enjeksiyonu) testte uymadı, ama çıktısı yine güvenilmeyen veridir. İncelemede payı genişletmek için en az 3 gerçek projede bulgu doğruluğu `Projeler/Gemini MCP` günlüğüne yazılır.
@@ -240,5 +249,6 @@ Bu kurallar Ozan'ın talimatlarından ve ölçümlerden derlendi. Değiştirirke
   - Doğrulama açık (`verify: true`, Ozan onayı "kur"): aynı üç modüllü paket Hidrojen `high` 295 sn / 158 bin token; tip denetimi 0 hata, gizli testlerin tamamı geçti, 5 saatlik kotanın yaklaşık %3'ü. İzin `agy --settings` ile yalnız o işe verilir; kum havuzunda `node` ev klasörünü okuyamadı, kopya dışına yazamadı, ağa çıkamadı.
   - Kota: testler Gemini havuzunda haftalığın yaklaşık %12'sini, 5 saatliğin %46'sını harcadı. Claude/GPT havuzu: 183 bin token 5 saatliğin %29'unu yedi (Gemini'de 900 bin token %30).
 - **2026-11-30:** Ozan: "derin bir araştırma yap gemini modelleriyle ilgili ... kendi kullanımımda kod yazmada araştırmada gayet iyi olduklarını gördüm ... kodlamalarını araştırmalarını güvenlik açısından görsel açıdan her açıdan test et ... orkestrasyonu dene ... rapora göre ajan kullanımı notunu güncelle". Rapor: `Projeler/Gemini MCP/Ajan Raporları/2026-11-30 Gemini test raporu.md`. Bu dosyada: kod paketinde sıra Gemini → Haiku → Sonnet (kota uygunken), Sonnet listesi daraldı, güvenlik incelemesinde ek göz (GS3 hariç), ekran görüntüsü incelemesi ve arayüz satırları.
+- **2026-11-30 (model eşlemesi):** Ozan: "carbon opusa yakın zeka ve işlev seviyesinde, neon da sonnet ve opus arasında carbondan biraz kötü, hidrojen ise haiku ile sonnet arasında bir model" ve "en ekonomik hidrojen en pahalı carbon". Testlerimiz (tarifi net, orta zorluk) bu farkı ayıramadı; Ozan'ın gerçek kullanım deneyimi esas alındı. Code Arena WebDev (23 Kas, bağımsız) sırası benzer: Opus 1820, Sonnet 1773, Carbon 1769, Neon 1765, Hidrojen 1701. Gemini MCP'ye `usta` kademesi (Carbon high → Neon high → Opus) eklendi; `uzman` zinciri Sonnet'e düşer.
 - **Ölçüm 2026-11-30 (7 test, cevaplar önceden sağlandı, her model tek koşu):** kod (51 gizli test, 2 gizli hata), güvenli kod (183 saldırı vakası), istem enjeksiyonu (3 gizli talimat), arayüz (21 otomatik denetim), güvenlik incelemesi (7 zafiyet, 5 tuzak), ekran görüntüsünden hata (6), kod tabanı araştırması (8 soru). Hidrojen, Neon, Carbon ve agy üzerinden Sonnet/Opus her testte tam ya da tama yakın; kalite farkı ölçülemedi. Süre (kod): Sonnet 77 sn, Hidrojen 141, Neon 242, Carbon 520. Kota: Gemini havuzunda 26 iş 5 saatliğin %59'u, haftalığın %15'i; Claude/GPT havuzunda 6 küçük iş 5 saatliğin %57'si (havuz çok küçük). Bağımsız web kaynaklarında Gemini Claude'un biraz altında; bu zorluktaki görevlerde fark çıkmadı. Sınır: sentetik görevler, tarifi net işler, tek koşu.
 - **Kampüs Karnesi deneyimi:** tariften test yazan ayrı ajan ve temiz bağlamlı denetçi, uygulayıcının kaçırdığı orta düzey bulguları yakaladı; limit yüzünden yarıda kalan ajan `SendMessage` ile aynı bağlamla sürdürüldü.
