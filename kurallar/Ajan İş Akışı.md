@@ -1,6 +1,6 @@
 ---
 tür: ana-kural
-sürüm: 1.7
+sürüm: 1.8
 güncellendi: 2026-11-30
 ---
 
@@ -105,7 +105,7 @@ Akış: `gemini_kota` → `gemini_task` (kod) ya da `gemini_ask` (okuma, özet, 
 - Oturumdaki ilk Gemini işinden önce, uzun oturumda yaklaşık üç işte bir `gemini_kota` çağrılır. Her iş sonucunun altında kalan kota ve o işin maliyeti de yazar.
 - **Uygun (iki sınırın ikisi de %30 ve üstü):** şartlara uyan iş Gemini'ye verilir.
 - **Kıt (%10-30):** yalnız büyük paketler verilir; okuma ve inceleme Claude ajanlarına kalır.
-- **Kapalı (%10 altı ya da hesap kotası dolu):** MCP o havuzun modellerini kendiliğinden atlar. Kod paketi `model: claude-sonnet-5-5-medium` ile Claude havuzuna verilebilir; o da kapalıysa Claude alt ajanlarına dönülür. Ara raporda belirtilir.
+- **Kapalı (%10'a yaklaştı ya da hesap kotası dolu):** 5 saatlik ya da haftalık sınırdan biri %10'a yaklaşınca Gemini'ye iş verilmez (Ozan, 2026-11-30). MCP bunu kendisi uygular: işin tahmini maliyeti sınırı %10'un altına indirecekse modeli atlar, kuyruktaki işi başlatmaz, çalışan işi durdurur (yarım yama incelemeye kalır; uygulanmadan önce Opus okur ya da iş Claude ajanına verilir). Kod paketi `model: claude-sonnet-5-5-medium` ile Claude havuzuna verilebilir; o da kapalıysa Claude alt ajanlarına dönülür. Ara raporda belirtilir.
 - Claude Code kotası sıkıştığında (429 ya da Ozan'ın uyarısı) uygun işler önce Gemini'ye kaydırılır.
 - Büyük bir kod paketi Gemini havuzunda 5 saatlik sınırın yaklaşık %5-6'sını, haftalığın %1-1,5'ini harcar (2026-11-29 ölçümü).
 
@@ -250,5 +250,6 @@ Bu kurallar Ozan'ın talimatlarından ve ölçümlerden derlendi. Değiştirirke
   - Kota: testler Gemini havuzunda haftalığın yaklaşık %12'sini, 5 saatliğin %46'sını harcadı. Claude/GPT havuzu: 183 bin token 5 saatliğin %29'unu yedi (Gemini'de 900 bin token %30).
 - **2026-11-30:** Ozan: "derin bir araştırma yap gemini modelleriyle ilgili ... kendi kullanımımda kod yazmada araştırmada gayet iyi olduklarını gördüm ... kodlamalarını araştırmalarını güvenlik açısından görsel açıdan her açıdan test et ... orkestrasyonu dene ... rapora göre ajan kullanımı notunu güncelle". Rapor: `Projeler/Gemini MCP/Ajan Raporları/2026-11-30 Gemini test raporu.md`. Bu dosyada: kod paketinde sıra Gemini → Haiku → Sonnet (kota uygunken), Sonnet listesi daraldı, güvenlik incelemesinde ek göz (GS3 hariç), ekran görüntüsü incelemesi ve arayüz satırları.
 - **2026-11-30 (model eşlemesi):** Ozan: "carbon opusa yakın zeka ve işlev seviyesinde, neon da sonnet ve opus arasında carbondan biraz kötü, hidrojen ise haiku ile sonnet arasında bir model" ve "en ekonomik hidrojen en pahalı carbon". Testlerimiz (tarifi net, orta zorluk) bu farkı ayıramadı; Ozan'ın gerçek kullanım deneyimi esas alındı. Code Arena WebDev (23 Kas, bağımsız) sırası benzer: Opus 1820, Sonnet 1773, Carbon 1769, Neon 1765, Hidrojen 1701. Gemini MCP'ye `usta` kademesi (Carbon high → Neon high → Opus) eklendi; `uzman` zinciri Sonnet'e düşer.
+- **2026-11-30 (kota durdurma):** Ozan: "5saatlik gemini limiti ve haftalık limit yüzde 10 yaklaşırsa durdurmalı". Çalışan iş için seçenek sunuldu, Ozan "çalışanı da durdur" dedi. Gemini MCP: tahmini maliyetle başlatma kontrolü, kuyrukta yeniden kontrol, çalışan işte dakikada bir kota okuma.
 - **Ölçüm 2026-11-30 (7 test, cevaplar önceden sağlandı, her model tek koşu):** kod (51 gizli test, 2 gizli hata), güvenli kod (183 saldırı vakası), istem enjeksiyonu (3 gizli talimat), arayüz (21 otomatik denetim), güvenlik incelemesi (7 zafiyet, 5 tuzak), ekran görüntüsünden hata (6), kod tabanı araştırması (8 soru). Hidrojen, Neon, Carbon ve agy üzerinden Sonnet/Opus her testte tam ya da tama yakın; kalite farkı ölçülemedi. Süre (kod): Sonnet 77 sn, Hidrojen 141, Neon 242, Carbon 520. Kota: Gemini havuzunda 26 iş 5 saatliğin %59'u, haftalığın %15'i; Claude/GPT havuzunda 6 küçük iş 5 saatliğin %57'si (havuz çok küçük). Bağımsız web kaynaklarında Gemini Claude'un biraz altında; bu zorluktaki görevlerde fark çıkmadı. Sınır: sentetik görevler, tarifi net işler, tek koşu.
 - **Kampüs Karnesi deneyimi:** tariften test yazan ayrı ajan ve temiz bağlamlı denetçi, uygulayıcının kaçırdığı orta düzey bulguları yakaladı; limit yüzünden yarıda kalan ajan `SendMessage` ile aynı bağlamla sürdürüldü.
