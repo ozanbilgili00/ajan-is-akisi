@@ -4,7 +4,7 @@
 
 **Amaç:** ne yapılacak ve neden, 2-3 cümle.
 
-**Önce oku:** proje kökü · `CLAUDE.md` · `.claude/rules/uretim.md` · ilgili kaynak dosyalar ve notlar (yol olarak).
+**Önce oku:** proje kökü · `CLAUDE.md` · `.claude/rules/uretim.md` · ilgili kaynak dosyalar ve notlar (yol olarak; Haiku'da satır aralığıyla, en çok ~5 dosya).
 
 **Kapsam:** dokunulacak dosya ve klasörler · dokunulmayacaklar.
 
@@ -26,6 +26,8 @@
 - Dokunulmayacak güvenlik dosyaları: 
 - Ortam: yerel / emülatör / staging adı
 - Sır okuma ve yazdırma yok · canlıya erişim yok · yeni bağımlılık yok (gerekiyorsa raporda öner) · güvenlik kontrolü işi engelliyorsa kapatma, dur ve raporla.
+
+**Opus gerekçesi:** (yalnız Opus alt ajanında; satır yoksa kanca reddeder) Sonnet neden yetmez.
 
 ---
 `test-yazari` için uygulama kodu yerine tarif, kabul ölçütleri ve arayüz imzaları verilir.

@@ -1,7 +1,7 @@
 ---
 tür: iş-akışı
-sürüm: 1.1
-güncellendi: 2026-11-15
+sürüm: 1.2
+güncellendi: 2026-12-22
 ---
 
 # İş Akışı: Araştırma ve Belge
@@ -13,7 +13,7 @@ güncellendi: 2026-11-15
 
 1. **Soru:** Opus araştırma sorusunu, kapsamı ve "bitti" ölçütünü yazar (kaç kaynak, hangi alanlar, hangi biçimde çıktı). Belirsiz soruyla ajan açılmaz.
 2. **Bölme:** konu, birbirinden bağımsız alt sorulara ayrılır. Her alt soru bir ajan; aynı kaynağı iki ajan taramaz.
-3. **Tarama:** web ve fizibilite `general-purpose` (Sonnet, `medium`); çok sayıda repo ya da dosyanın kısa özeti Haiku; kod tabanı keşfi `Explore` (Haiku).
+3. **Tarama:** web ve fizibilite `general-purpose` (Sonnet, `low`; sonuç yetersizse `medium`), istemde en çok arama ve kaynak sayısı yazılır; yerel dosya ve repo özeti Gemini Hidrojen, kota kıtsa Haiku; kod tabanı keşfi `Explore` (Haiku). `model` ve `effort` her çağrıda yazılır.
 4. **Rapor:** her ajan bulgularını `Projeler/<Ad>/Ajan Raporları/` altına artımlı yazar. Her iddia kaynağıyla (adres, tarih) gelir; kaynaksız iddia "doğrulanmadı" bölümüne ayrılır.
 5. **Doğrulama:** Opus kararı etkileyen iddiaları (tarih, fiyat, yasal zorunluluk, lisans, teknik sınır) birincil kaynaktan kendisi kontrol eder. İki ajanın çeliştiği nokta açıkça yazılır.
 6. **Derleme:** Opus tek belge yazar: özet ve öneri en başta, sonra kanıt. Ham raporlar ayrı kalır.
@@ -44,6 +44,7 @@ güncellendi: 2026-11-15
 
 ## 5. Tuzaklar
 
+- Ajan raporundaki satır numarası kaymış olabilir (Helium `medium` 19 satıra kadar kaydırdı); alıntı ve numara dosyadan doğrulanır. (Gemini MCP)
 - Ajan mevzuat tarihini yanlış verebilir (KVKK uyum süresi örneği); yasal tarih ve tutar resmî kaynaktan doğrulanır. (POS)
 - Ajan istemine bot engeli atlatma talimatı yazılınca sınıflandırıcı reddeder. (POS)
 - Uygulayıcı ajan vault'a rapor yazmayı reddedebilir; rapor mesaj olarak gelir, yönetici günlüğe özetler. (POS)

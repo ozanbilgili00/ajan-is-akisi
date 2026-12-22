@@ -1,7 +1,7 @@
 ---
 tür: iş-akışı
-sürüm: 1.1
-güncellendi: 2026-11-15
+sürüm: 1.2
+güncellendi: 2026-12-22
 ---
 
 # İş Akışı: Apple Uygulaması
@@ -13,9 +13,9 @@ güncellendi: 2026-11-15
 
 1. **Tarif:** Opus ekranı, durumları (boş, yükleniyor, hata, çevrimdışı) ve kabul ölçütlerini yazar.
 2. **Mantık önce:** veri modeli, hesaplama ve servis katmanı arayüzden ayrı yazılır ve birim testiyle gelir. Veri modeli değişiyorsa migration planı aynı işte.
-3. **Uygulama:** çok dosyalı ya da tasarım kararı isteyen paket `uygulayici`; mevcut kalıbın benzeri ekran, yerelleştirme, erişilebilirlik `uygulayici-haiku`. Arayüz cilasını Opus, Ozan'la hızlı turda yapar.
+3. **Uygulama:** çok dosyalı ya da tasarım kararı isteyen paket `uygulayici`; mevcut kalıbın benzeri ekran, yerelleştirme, erişilebilirlik `uygulayici-haiku` (küçük parçalar; Gemini Swift derleyemediği için kod paketi verilmez, ekran görüntüsü incelemesi Hidrojen'e verilebilir). Arayüz cilasını Opus, Ozan'la hızlı turda yapar.
 4. **Doğrulama** (`mekanik`, `mcp__xcode__*` ile): derleme → testler → simülatörde ekran görüntüsü (açık ve karanlık, büyük yazı). Uyarı sayısı raporlanır.
-5. **Ekranlar:** Ozan'a gösterilecek görüntüler `~/Desktop/<Proje> Ekranları/` altına kopyalanır.
+5. **Ekranlar:** Ozan'a gösterilecek görüntüler `~/Desktop/APP EKRANLARI/<Proje> Ekranları/` altına kopyalanır.
 6. **Güvenlik:** tetikleyici varsa Güvenlik Hattı Bölüm 3. Bu türde sık görülenler aşağıda.
 7. **Yayın yolu** (`MAĞAZA`): Sertleştirme → Yayın hazırlığı (Üretim Kontrolü T ve W) → Mağaza. Arşivleme, TestFlight ve gönderim Ozan'ın onayıyla.
 

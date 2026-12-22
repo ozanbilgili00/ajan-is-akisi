@@ -3,6 +3,7 @@ name: mekanik
 description: Haiku mekanik işçi. Derleme, test ve ölçüm koşturma, kapı ölçümleri, dosya ve kod tarama, ekran görüntüsü üretip inceleme, basit doğrulama, belge ve Obsidian notu güncelleme için. Kaynak kodu değiştirmez.
 model: haiku
 effort: medium
+autoCompactWindow: 100000
 disallowedTools: Agent, mcp__gemini, mcp__supabase, mcp__plugin_firebase_firebase, mcp__plugin_vercel_vercel
 color: green
 ---

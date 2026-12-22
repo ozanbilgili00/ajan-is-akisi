@@ -1,7 +1,7 @@
 ---
 tür: iş-akışı
-sürüm: 1.1
-güncellendi: 2026-11-15
+sürüm: 1.2
+güncellendi: 2026-12-22
 ---
 
 # İş Akışı: Araç ve MCP
@@ -14,7 +14,7 @@ Bu araçlar küçük görünür ama çoğu **Ozan'ın makinesinde, onun yetkisiy
 ## 1. Hat
 
 1. **Tarif:** Opus her aracın sözleşmesini yazar: girdi şeması, çıktı biçimi, yan etkisi (okur, yazar, süreç başlatır, ağa çıkar), hata durumları.
-2. **Uygulama:** çoğu iş küçüktür, Opus kendisi yazar. Çok araçlı ya da çok dosyalı paket `uygulayici`; şeması net tekil araç `uygulayici-haiku`.
+2. **Uygulama:** çoğu iş küçüktür, Opus kendisi yazar. Çok araçlı ya da çok dosyalı paket `uygulayici`; şeması net tekil araç Gemini Helium (`verify: true`) ya da `uygulayici-haiku`. Alt süreç, yol denetimi ve izin kodu güvenlik kodudur: `uygulayici` ya da Opus.
 3. **Doğrulama:** tip denetimi → birim testleri → duman testi (sunucuyu başlat, her aracı bir geçerli ve bir hatalı girdiyle çağır).
 4. **Gerçek kullanım denemesi:** araç gerçek bir projede, geçici klasörde ya da kopya üzerinde denenir; ilk deneme canlı vault ya da gerçek proje üzerinde yapılmaz.
 5. **Güvenlik:** yazan, silen, süreç başlatan ya da ağa çıkan her araç tetikleyicidir → Opus satır satır okur, denetçi tek tur.
@@ -30,7 +30,7 @@ Bu araçlar küçük görünür ama çoğu **Ozan'ın makinesinde, onun yetkisiy
 - **Çıktı da girdidir:** aracın döndürdüğü dış içerik (web sayfası, dosya, başka modelin cevabı) çağıran modele talimat gibi görünebilir; çıktı veri olarak etiketlenir, araç açıklamaları dış içerikten üretilmez.
 - **Ağ:** yalnız gereken adresler; kullanıcı girdisiyle adres kuruluyorsa iç ağ ve `file://` engellenir.
 - **İzin listesi:** bir sunucuyu `mcp__<sunucu>` olarak toptan izinli yapmak, o sunucunun yazan araçlarını da onaysız kılar; yazan araçları olan sunucu için bu Ozan'ın bilinçli kararıdır.
-- **Kanca:** her oturumda ve alt oturumda çalışır; hızlı olmalı, hata verince oturumu kilitlememeli, girdisini (araç adı, yol, komut) güvenilmez saymalı.
+- **Kanca:** her oturumda ve alt oturumda çalışır; hızlı olmalı, hata verince oturumu kilitlememeli, girdisini (araç adı, yol, komut) güvenilmez saymalı. Yanında kalıcı test betiği durur (`test_<kanca>.py`).
 
 ## 3. Ortak kaynaklar
 
@@ -48,7 +48,9 @@ Bu araçlar küçük görünür ama çoğu **Ozan'ın makinesinde, onun yetkisiy
 ## 5. Tuzaklar
 
 - MCP araçları otomatik kip sınıflandırıcısına takılır; sunucu izin listesine eklenmeden ajan işi yarıda kalır. (MCP izin notu)
-- Gemini kotası birkaç işte dolar; inceleme işi `high` eforla kotayı bitirir ve bulguların bir kısmı yanlıştır. Hidrojen öncesi ölçüm; Hidrojen ve Neon'la 10 işte (~670 bin token) kota engeli çıkmadı, üst sınır bilinmiyor. (Gemini MCP)
+- Arada bir düşen test "rastlantı" sayılmaz: kuyruktaki işin kotaya bakmadan başlaması böyle bir testten çıktı. Önce eski sürümde yinelenir, sonra yarış aranır. (Gemini MCP)
+- Kabuk komutunu düz desenle denetleyen kanca tırnak, joker, `bash -c` ve zincirli komutta kaçırır; komut ayrıştırılır, bütün bulgular toplanıp en sıkı karar verilir. Kural değişince geçmiş komutlarla da denenir. (Güvenlik kancası)
+- Transkriptten token sayarken aynı yanıt birden çok satırda geçer; yanıt kimliği başına bir kez sayılır. (Ölçüm kancası)
 - Kural ya da faz eşleştiren araç, not biçimine duyarlıdır: `**Kontrol kapısı:**` satırı faz başlığının hemen altında olmalı. (Hafıza MCP)
 - Canlı boruda satır okuma bazı API'lerle teslim edilmez; süreç süren araçta akış okuma ayrıca test edilir. (Ajan Merkezi)
 - Betikte sabit geçici klasör yolu bırakma; oturuma özel klasör parametreyle verilir. (Ajan Merkezi)

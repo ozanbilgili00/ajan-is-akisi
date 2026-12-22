@@ -1,7 +1,7 @@
 ---
 tür: ana-kural
-sürüm: 1.0
-güncellendi: 2026-11-10
+sürüm: 1.1
+güncellendi: 2026-12-22
 ---
 
 # İş Akışı: Seçim Notu
@@ -13,7 +13,7 @@ Her projede aynı hat işlemez. Bu kategori, işin **proje türüne** ve **güve
 | Not | İçerik |
 |---|---|
 | [[Kurallar/İş Akışı/Güvenlik Hattı\|Güvenlik Hattı]] | Güvenlik sınıfları (GS0-GS3), tetikleyiciler, zorunlu kapılar, ajan çalışma güvenliği. Her türde geçerli. |
-| [[Kurallar/İş Akışı/Web ve Sunucu\|Web ve Sunucu]] | `WEB-API`, `WEB-S`, `BULUT` arka ucu (Supabase, Firebase, VPS) |
+| [[Kurallar/İş Akışı/Web ve Sunucu\|Web ve Sunucu]] | `WEB-API`, `WEB-S`, `BULUT` arka ucu (Cloudflare, Supabase, Firebase, VPS) |
 | [[Kurallar/İş Akışı/Apple Uygulaması\|Apple Uygulaması]] | iOS ve macOS (`YEREL`, `BULUT`, `MAĞAZA`, `GELİR`) |
 | [[Kurallar/İş Akışı/Oyun\|Oyun]] | Unity (`OYUN`), tek ve çok oyunculu |
 | [[Kurallar/İş Akışı/Araç ve MCP\|Araç ve MCP]] | CLI, MCP sunucusu, betik, kanca (`ARAÇ`) |
@@ -32,7 +32,8 @@ Her projede aynı hat işlemez. Bu kategori, işin **proje türüne** ve **güve
 3. `Plan.md` profil bloğuna tek satır yazılır:
    `> **İş akışı:** Web ve Sunucu · Güvenlik sınıfı GS3`
 4. Birden çok türe giren proje (örn. çok oyunculu oyun + sunucu, iOS uygulaması + Firebase) iki notu da kullanır; çelişkide **sıkı olan** geçerlidir.
-5. Proje büyüdükçe sınıf yükselir (örn. localStorage'dan sunucuya geçiş). Sınıf yalnız Ozan'ın açık onayıyla düşer.
+5. **Android** için ayrı not yok: Apple Uygulaması notunun hattı (mantık önce, tek derleme, tek cihaz) `adb`/Gradle ile uygulanır, maddeler Üretim Kontrolü `Android` parçasından alınır.
+6. Proje büyüdükçe sınıf yükselir (örn. localStorage'dan sunucuya geçiş). Sınıf yalnız Ozan'ın açık onayıyla düşer.
 
 ## 3. İş tipine göre hat
 
@@ -50,7 +51,7 @@ Tür notu fazın genel hattını verir. Tek bir işin hattı tipine göre kısal
 
 ## 4. Projelerin ataması
 
-2026-11-10'da her projenin `Plan.md` dosyasına yazıldı; kesin kaynak o satırdır, bu tablo özetidir. Tür ve sınıf Opus'un atamasıdır; Ozan değiştirebilir. Oturum kancası (`hafiza.py`) satırı okuyup oturum başında hangi notların okunacağını söyler; `mcp__hafiza__is_akisi` aynı notları tek çağrıda getirir.
+Kesin kaynak her projenin `Plan.md` satırıdır; bu tablo özetidir (son eşitleme 2026-12-22). Tür ve sınıf Opus'un atamasıdır; Ozan değiştirebilir. Oturum kancası (`hafiza.py`) satırı okuyup oturum başında hangi notların okunacağını söyler; `mcp__hafiza__is_akisi` aynı notları tek çağrıda getirir.
 
 | Proje | İş akışı | Sınıf |
 |---|---|---|

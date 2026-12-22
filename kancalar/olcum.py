@@ -2,17 +2,36 @@
 """Ajan ölçümü.
   olcum.py kaydet   SubagentStop kancası: biten alt ajanın türünü, süresini ve token harcamasını
                     ~/.claude/state/ajan-olcum.jsonl dosyasına yazar.
-  olcum.py ozet [gün]   Son N günün (varsayılan 30) ajan türüne göre özetini basar.
+  olcum.py ozet [gün]   Son N günün (varsayılan 30) ajan türü ve modele göre özetini basar (medyan; dolar liste fiyatıyla tahmindir,
+                    abonelikte fatura değildir, yalnız karşılaştırma içindir).
 Bulgu sayısı ve denetim kararı otomatik ölçülemez; onları yönetici Günlük.md'ye yazar.
 """
-import json, os, sys
+import json, os, statistics, sys
 from datetime import datetime, timedelta
 
 OUT = os.path.expanduser("~/.claude/state/ajan-olcum.jsonl")
+# $/1M token: girdi, 5 dk önbellek yazma, önbellek okuma, çıktı (2026-12-22, platform.claude.com/docs/en/about-claude/pricing).
+# Haiku 5.5: istem 100 bin tokeni geçince beş kat (ikinci satır).
+FIYAT = {"fable": (8, 10, .2, 40), "opus": (4, 5, .2, 20), "sonnet": (2, 2.5, .1, 10), "haiku": (.1, .125, .01, .5), "haiku+": (.5, .625, .05, 2.5)}
+ARA_SN = 300  # iki kayıt arası bundan uzunsa bekleme sayılır, etkin süreye girmez
+
+
+def an(ts):
+    return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+
+
+def dolar(girdi, yazma, okuma, cikti, model):
+    ad = next((k for k in ("fable", "opus", "sonnet", "haiku") if k in (model or "")), None)
+    if not ad:
+        return 0.0
+    f = FIYAT["haiku+" if ad == "haiku" and girdi + yazma + okuma > 100_000 else ad]
+    return (girdi * f[0] + yazma * f[1] + okuma * f[2] + cikti * f[3]) / 1e6
 
 
 def transcript_ozeti(yol):
-    o = {"girdi": 0, "onbellek_yazma": 0, "onbellek_okuma": 0, "cikti": 0, "tur": 0, "arac": 0, "model": "", "ilk": "", "son": ""}
+    o = {"girdi": 0, "onbellek_yazma": 0, "onbellek_okuma": 0, "cikti": 0, "tur": 0, "arac": 0, "model": "", "ilk": "", "son": "",
+         "etkin_sn": 0, "buyuk_tur": 0, "dolar": 0.0}
+    yanit = {}
     try:
         with open(yol, encoding="utf-8") as f:
             for line in f:
@@ -23,20 +42,29 @@ def transcript_ozeti(yol):
                 ts = r.get("timestamp") or ""
                 if ts:
                     o["ilk"] = o["ilk"] or ts
+                    try:
+                        fark = (an(ts) - an(o["son"])).total_seconds() if o["son"] else 0
+                        o["etkin_sn"] += int(fark) if 0 < fark <= ARA_SN else 0
+                    except ValueError:
+                        pass
                     o["son"] = ts
                 m = r.get("message") or {}
                 if r.get("type") != "assistant" or not isinstance(m, dict):
                     continue
-                u = m.get("usage") or {}
-                o["girdi"] += u.get("input_tokens", 0) or 0
-                o["onbellek_yazma"] += u.get("cache_creation_input_tokens", 0) or 0
-                o["onbellek_okuma"] += u.get("cache_read_input_tokens", 0) or 0
-                o["cikti"] += u.get("output_tokens", 0) or 0
-                o["tur"] += 1
-                o["model"] = m.get("model") or o["model"]
                 o["arac"] += sum(1 for c in (m.get("content") or []) if isinstance(c, dict) and c.get("type") == "tool_use")
+                o["model"] = m.get("model") or o["model"]
+                u = m.get("usage") or {}
+                # Aynı yanıt içerik bloğu başına bir satır yazılır ve ilk satırlarda çıktı sayısı kısmidir: kimlik başına son satır geçerli.
+                yanit[m.get("id") or len(yanit)] = ([u.get(k, 0) or 0 for k in ("input_tokens", "cache_creation_input_tokens",
+                                                     "cache_read_input_tokens", "output_tokens")], m.get("model"))
     except OSError:
         return None
+    for x, model in yanit.values():
+        for ad, v in zip(("girdi", "onbellek_yazma", "onbellek_okuma", "cikti"), x):
+            o[ad] += v
+        o["tur"] += 1
+        o["buyuk_tur"] += sum(x[:3]) > 100_000
+        o["dolar"] += dolar(*x, model)
     return o
 
 
@@ -46,14 +74,17 @@ def kaydet():
              "ajan": d.get("agent_type") or "?", "ajan_kimlik": d.get("agent_id") or "", "oturum": d.get("session_id", "")}
     yol = d.get("agent_transcript_path") or ""
     t = transcript_ozeti(yol) if yol else None
+    if not t and not d.get("agent_type"):
+        return  # Claude Code'un türsüz iç yardımcıları: ajan işi değildir
     if t:
         try:
             a = datetime.fromisoformat(t["ilk"].replace("Z", "+00:00")); b = datetime.fromisoformat(t["son"].replace("Z", "+00:00"))
             kayit["sure_sn"] = int((b - a).total_seconds())
         except ValueError:
             pass
-        for k in ("model", "tur", "arac", "girdi", "onbellek_yazma", "onbellek_okuma", "cikti"):
+        for k in ("model", "tur", "arac", "girdi", "onbellek_yazma", "onbellek_okuma", "cikti", "etkin_sn", "buyuk_tur"):
             kayit[k] = t[k]
+        kayit["dolar"] = round(t["dolar"], 3)
     else:
         kayit["not"] = "transcript yok; alanlar: " + ",".join(sorted(d.keys()))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -67,18 +98,26 @@ def ozet(gun):
     try:
         for line in open(OUT, encoding="utf-8"):
             r = json.loads(line)
-            if r["zaman"][:10] < sinir:
+            if r["zaman"][:10] < sinir or r["ajan"] == "?" or not r.get("tur"):
                 continue
-            a = g.setdefault(r["ajan"], {"n": 0, "cikti": 0, "taze": 0, "okuma": 0, "sure": 0, "arac": 0})
-            a["n"] += 1; a["cikti"] += r.get("cikti", 0); a["taze"] += r.get("girdi", 0) + r.get("onbellek_yazma", 0)
-            a["okuma"] += r.get("onbellek_okuma", 0); a["sure"] += r.get("sure_sn", 0); a["arac"] += r.get("arac", 0)
+            if "dolar" not in r:  # eski kayıt: ortalama istem boyuyla yaklaşık (tekrarlı satırlar yüzünden yüksek çıkar)
+                n = r["tur"]
+                r["dolar"] = n * dolar(r["girdi"] / n, r["onbellek_yazma"] / n, r["onbellek_okuma"] / n, r["cikti"] / n, r.get("model"))
+                r["eski"] = True
+            g.setdefault((r["ajan"], (r.get("model") or "?").replace("claude-", "")), []).append(r)
     except OSError:
         print("Henüz kayıt yok."); return
-    print(f"Son {gun} gün · ajan başına ortalama (bin token)")
-    print(f"{'ajan':22}{'iş':>4}{'çıktı':>8}{'taze girdi':>12}{'önbellek':>10}{'süre dk':>9}{'araç':>6}")
-    for ad, a in sorted(g.items(), key=lambda x: -x[1]["n"]):
-        n = a["n"]
-        print(f"{ad:22}{n:>4}{a['cikti']/n/1000:>8.1f}{a['taze']/n/1000:>12.1f}{a['okuma']/n/1000:>10.1f}{a['sure']/n/60:>9.1f}{a['arac']/n:>6.0f}")
+    med = lambda l, f: statistics.median([f(x) for x in l])
+    top = sum(x["dolar"] for l in g.values() for x in l) or 1
+    print(f"Son {gun} gün · medyan · dolar liste fiyatıyla tahmin")
+    print(f"{'ajan':20}{'model':13}{'iş':>4}{'etkin dk':>9}{'araç':>6}{'istem/tur bin':>15}{'$/iş':>8}{'pay':>6}")
+    for (ad, model), l in sorted(g.items(), key=lambda x: -sum(r["dolar"] for r in x[1])):
+        print(f"{ad:20}{model:13}{len(l):>4}{med(l, lambda r: r.get('etkin_sn', r.get('sure_sn', 0))) / 60:>9.1f}{med(l, lambda r: r.get('arac', 0)):>6.0f}"
+              f"{med(l, lambda r: (r['girdi'] + r['onbellek_yazma'] + r['onbellek_okuma']) / r['tur'] / 1000):>15.0f}"
+              f"{med(l, lambda r: r['dolar']):>8.2f}{sum(r['dolar'] for r in l) / top:>6.0%}")
+    eski = sum(1 for l in g.values() for x in l if x.get("eski"))
+    if eski:
+        print(f"({eski} kayıt 2026-12-22 öncesi: süreleri beklemeyi içerir, token ve dolar tekrarlı satırlar yüzünden yüksektir)")
 
 
 if __name__ == "__main__":

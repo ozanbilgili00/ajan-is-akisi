@@ -1,12 +1,12 @@
 ---
 tür: iş-akışı
-sürüm: 1.1
-güncellendi: 2026-11-15
+sürüm: 1.2
+güncellendi: 2026-12-22
 ---
 
 # İş Akışı: Web ve Sunucu
 
-**Kapsam:** `WEB-API`, `WEB-S`, `BULUT` arka ucu. Supabase, Firebase, kendi sunucusu (VPS, Docker), Vercel. **Tipik sınıf:** GS2-GS3; yalnız tarayıcıda çalışan `WEB-S` GS1.
+**Kapsam:** `WEB-API`, `WEB-S`, `BULUT` arka ucu. Cloudflare, Supabase, Firebase, kendi sunucusu (VPS, Docker). **Barındırma, CDN ve DNS yalnız Cloudflare; Vercel kullanılmaz ve önerilmez** (Ozan). **Tipik sınıf:** GS2-GS3; yalnız tarayıcıda çalışan `WEB-S` GS1.
 Önce: [[Kurallar/İş Akışı/İş Akışı|Seçim Notu]] · [[Kurallar/İş Akışı/Güvenlik Hattı|Güvenlik Hattı]] · [[Kurallar/Ajan İş Akışı|Ajan İş Akışı]]
 
 ## 1. Hat (iş paketi başına)
@@ -14,7 +14,7 @@ güncellendi: 2026-11-15
 1. **Tarif:** Opus kabul ölçütlerini ve dokunulacak dosyaları yazar. Tetikleyici varsa tehdit notu.
 2. **Dal:** her iş paketi ayrı dal ve worktree. Ana çalışma kopyasında ajan çalışmaz.
 3. **Şema önce:** veri modeli ya da erişim kuralı değişiyorsa migration ve kural testi uygulamadan önce yazılır, yerel veritabanında denenir.
-4. **Uygulama:** sunucu ve güvenlik kodu `uygulayici`; saf arayüz, metin, stil `uygulayici-haiku`; kendi içinde kapalı büyük arayüz paketi Gemini'ye gidebilir.
+4. **Uygulama:** güvenlik kodu ve erişim kuralı `uygulayici`; tarifi net uç, arayüz, metin ve stil Gemini Helium (`verify: true`), kota kıtsa `uygulayici-haiku`; tasarım kararı isteyen paket Neon ya da `uygulayici`.
 5. **Doğrulama zinciri** (`mekanik`): tip denetimi → lint → birim testleri → erişim kuralı testleri → derleme. Komutlar `&&` ile bağlanır; biri düşerse zincir durur.
 6. **Bağımsız test ve denetim:** Güvenlik Hattı Bölüm 3 tablosuna göre.
 7. **PR:** CI yeşil + denetim temiz → birleştirme (Güvenlik Hattı "otomatik birleştirme").
@@ -54,6 +54,8 @@ güncellendi: 2026-11-15
 - CSP testinin yalnız tam `*` değerine bakması joker alt alan adını kaçırır. (Bizim Site F10)
 - Satır ve adet sınırı yalnız `insert` tetikleyicisinde olursa `update` ile aşılır. (Bizim Site F10)
 - Genel giriş kilidi, IP değiştiren biri tarafından herkesi kilitlemek için kullanılabilir; kilidi açan yönetim işlemi ve bildirim gerekir. (Bizim Site F10)
+- Cloudflare: yerel sırlar `.dev.vars` dosyasındadır ve `.env` gibi korunur; `.gitignore`'da olduğu denetlenir. `wrangler d1 execute` ve `migrations apply` `--remote` ile canlıya yazar, yerel denemede `--local` açıkça yazılır. `wrangler dev --remote` canlı bağlamalara bağlanır.
+- Önbelleğe alınan yanıta oturum çerezi ya da kişisel veri girmez; girişli sayfa `Cache-Control: private, no-store` ile döner ve bu testle sabitlenir.
 - Ajanın verdiği mevzuat ve tarih bilgisi kaynağından doğrulanır. (POS, KVKK uyum tarihi yanlış gelmişti)
 
 ## 6. Güvenlik skilleri

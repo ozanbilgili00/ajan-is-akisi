@@ -3,6 +3,7 @@ name: uygulayici-haiku
 description: Haiku uygulayıcı. Tarifi net ve sınırı belli kod işleri için (bileşen, yardımcı işlev, mevcut kalıbın benzeri, test yazma ve genişletme, arayüz metni ve stil, erişilebilirlik ve mekanik denetim düzeltmeleri). Tasarım kararı ya da güvenlik açısından kritik kod için uygulayici kullanılır.
 model: haiku
 effort: high
+autoCompactWindow: 100000
 disallowedTools: Agent, mcp__gemini, mcp__hafiza, mcp__supabase, mcp__plugin_firebase_firebase, mcp__plugin_vercel_vercel
 color: cyan
 ---

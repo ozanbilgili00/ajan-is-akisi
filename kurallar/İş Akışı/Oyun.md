@@ -1,7 +1,7 @@
 ---
 tür: iş-akışı
-sürüm: 1.1
-güncellendi: 2026-11-15
+sürüm: 1.2
+güncellendi: 2026-12-22
 ---
 
 # İş Akışı: Oyun
@@ -13,7 +13,7 @@ güncellendi: 2026-11-15
 
 1. **Tarif:** Opus sistemi, durum makinesini ve kabul ölçütlerini yazar. Çok oyunculu işte **sahiplik** (hangi nesnenin durumuna kim yazar) tarifin parçasıdır.
 2. **Mantık sahneden ayrı:** kurallar, hesaplama ve durum makinesi düz C# sınıflarında; düzenleme modu testiyle gelir.
-3. **Uygulama:** betik paketi `uygulayici` ya da (kendi içinde kapalıysa) Gemini; mevcut kalıbın benzeri bileşen `uygulayici-haiku`. Sahne, prefab ve editör işi Unity MCP ile, tek ajan.
+3. **Uygulama:** Unity'ye bağlı betik paketi `uygulayici`; Unity'siz düz C# mantığı Gemini Helium (testi yönetici koşturur); mevcut kalıbın benzeri bileşen `uygulayici-haiku`. Sahne, prefab ve editör işi Unity MCP ile, tek ajan.
 4. **Derleme denetimi:** her betik değişikliğinden sonra konsol okunur; derleme hatası varken yeni tür ya da bileşen kullanılmaz.
 5. **Doğrulama** (`mekanik`): düzenleme ve oynatma modu testleri → konsolda hata ve uyarı sayısı → hedef cihaz için derleme (faz sonunda).
 6. **Oynanış:** his, zorluk ve korku temposu ajanla ölçülmez; Ozan dener. Deneme listesi yazılır.
@@ -47,6 +47,7 @@ güncellendi: 2026-11-15
 
 ## 5. Tuzaklar
 
+- Sürüm vermeden önce oyun içi ve ekranlar cihaz oranında görsel olarak denenir; hatayı Ozan bulmasın.
 - Unity API'leri sürümler arasında değişir ve model bilgisi eskiyebilir; emin olunmayan çağrı belgeyle ya da yansımayla doğrulanır.
 - Sahne hiyerarşisi ve bileşen sorguları çok büyük çıktı verir; sayfalı ve özet öncelikli çağrı kullanılır.
 - Ağ davranışı tek istemciyle "çalışıyor" görünür; sahiplik hataları ancak ikinci istemciyle çıkar. (Korku Oyunu, Faz 3 otomatik devir testleri)
